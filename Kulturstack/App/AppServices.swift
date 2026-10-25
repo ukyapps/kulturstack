@@ -16,6 +16,7 @@ struct AppServices {
     let advanceUseCase: AdvanceUseCase
     let wipeUseCase: WipeUseCase
     let importUseCase: ImportUseCase
+    let importHistoryUseCase: ImportHistoryUseCase
     let connectivity: any ConnectivityMonitoring
 
     init(context: ModelContext, detailsProviders: [any DetailsProvider] = [],
@@ -34,6 +35,7 @@ struct AppServices {
         wipeUseCase = WipeUseCase(repository: mediaRepository)
         importUseCase = ImportUseCase(media: mediaRepository,
                                       episodes: SwiftDataEpisodeRepository(context: context))
+        importHistoryUseCase = ImportHistoryUseCase(media: mediaRepository)
         episodeUseCase = EpisodeUseCase(repository: SwiftDataEpisodeRepository(context: context),
                                         providers: episodeProviders, log: logUseCase, edit: editUseCase)
         watchStatusUseCase = WatchStatusUseCase(log: logUseCase, edit: editUseCase)

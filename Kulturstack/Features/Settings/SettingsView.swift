@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @State private var viewModel: SettingsViewModel
@@ -7,6 +8,7 @@ struct SettingsView: View {
     @State private var isConfirmingWipeAgain = false
     @State private var didWipe = false
     @State private var isPickingRestoreFile = false
+    @State private var isPickingGoodreadsFile = false
     private let services: AppServices
 
     init(services: AppServices) {
@@ -15,6 +17,7 @@ struct SettingsView: View {
             wipe: services.wipeUseCase,
             export: ExportUseCase(repository: services.mediaRepository),
             importer: services.importUseCase,
+            history: services.importHistoryUseCase,
             version: info?["CFBundleShortVersionString"] as? String ?? "0",
             build: info?["CFBundleVersion"] as? String ?? "0"))
         self.services = services
@@ -23,6 +26,10 @@ struct SettingsView: View {
     #if DEBUG
     var viewModelForTesting: SettingsViewModel { viewModel }
     #endif
+
+    private var isShowingImportSummary: Binding<Bool> {
+        Binding(get: { viewModel.importSummary != nil }, set: { if !$0 { viewModel.importSummary = nil } })
+    }
 
     private var isShowingRestoreSummary: Binding<Bool> {
         Binding(get: { viewModel.restoreSummary != nil }, set: { if !$0 { viewModel.restoreSummary = nil } })
@@ -58,6 +65,15 @@ struct SettingsView: View {
             } footer: {
                 Text(viewModel.exportFooter)
             }
+            // L'import d'un service extérieur est une autre affaire que la sauvegarde :
+            // il fait entrer des années d'historique, pas récupérer les siennes.
+            Section {
+                Button(String(localized: "settings.import"), systemImage: "books.vertical") {
+                    isPickingGoodreadsFile = true
+                }
+            } footer: {
+                Text(String(localized: "settings.import.footer"))
+            }
             Section {
                 Button(String(localized: "settings.wipe"), role: .destructive) { isConfirmingWipe = true }
             } footer: {
@@ -77,6 +93,11 @@ struct SettingsView: View {
         }
         .alert(String(localized: "settings.restore.failed"), isPresented: $viewModel.didFailToRestore) {}
         .alert(viewModel.restoreSummary ?? "", isPresented: isShowingRestoreSummary) {}
+        .fileImporter(isPresented: $isPickingGoodreadsFile, allowedContentTypes: [.commaSeparatedText]) { result in
+            viewModel.importGoodreads(from: result)
+        }
+        .alert(String(localized: "settings.import.failed"), isPresented: $viewModel.didFailToImport) {}
+        .alert(viewModel.importSummary ?? "", isPresented: isShowingImportSummary) {}
         .navigationTitle(String(localized: "settings.title"))
         .navigationBarTitleDisplayMode(.inline)
         // Deux confirmations : effacer, c'est irréversible et sans sauvegarde avant T3.

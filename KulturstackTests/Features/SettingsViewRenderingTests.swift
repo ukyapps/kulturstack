@@ -135,6 +135,52 @@ struct SettingsViewRenderingTests {
         withExtendedLifetime(container) {}
     }
 
+    // Le chemin complet depuis l'écran, avec un vrai CSV sur le disque.
+    @Test func importingAGoodreadsFileFillsTheJournalAndSaysSo() throws {
+        let container = try GardeConteneurs.neuf()
+        let media = SwiftDataMediaRepository(context: container.mainContext)
+        let fichier = FileManager.default.temporaryDirectory
+            .appending(path: "goodreads-\(UUID().uuidString).csv")
+        try Fixtures.data("goodreads-library-export", extension: "csv").write(to: fichier)
+        defer { try? FileManager.default.removeItem(at: fichier) }
+
+        let viewModel = SettingsViewModel(wipe: WipeUseCase(repository: media),
+                                          export: ExportUseCase(repository: media),
+                                          history: ImportHistoryUseCase(media: media),
+                                          version: "1.0", build: "3")
+        viewModel.importGoodreads(from: .success(fichier))
+
+        #expect(!viewModel.didFailToImport)
+        let résumé = try #require(viewModel.importSummary)
+        #expect(résumé.contains("6"))
+        #expect(!résumé.contains("settings.import.done"))
+        #expect(try media.allItems().count == 6)
+        // Le fichier d'export se refait dans la foulée, sinon il est périmé.
+        #expect(viewModel.exportedWorks == 6)
+        withExtendedLifetime(container) {}
+    }
+
+    // Un fichier qui n'est pas un export Goodreads ne doit rien écrire — et le dire.
+    @Test func aFileThatIsNotGoodreadsChangesNothing() throws {
+        let container = try GardeConteneurs.neuf()
+        let media = SwiftDataMediaRepository(context: container.mainContext)
+        let fichier = FileManager.default.temporaryDirectory
+            .appending(path: "autre-\(UUID().uuidString).csv")
+        try Data("colonne,autre\n1,2\n".utf8).write(to: fichier)
+        defer { try? FileManager.default.removeItem(at: fichier) }
+
+        let viewModel = SettingsViewModel(wipe: WipeUseCase(repository: media),
+                                          export: ExportUseCase(repository: media),
+                                          history: ImportHistoryUseCase(media: media),
+                                          version: "1.0", build: "3")
+        viewModel.importGoodreads(from: .success(fichier))
+
+        #expect(viewModel.didFailToImport)
+        #expect(viewModel.importSummary == nil)
+        #expect(try media.allItems().isEmpty)
+        withExtendedLifetime(container) {}
+    }
+
     @Test(arguments: ["privacy.leaves.body", "privacy.stays.body", "about.tmdb.notice", "about.openlibrary.body", "settings.wipe.confirm.title", "search.offline"])
     func privacyAndAboutTextsExistInBothLanguages(key: String) throws {
         let fr = try localized(key, language: "fr")

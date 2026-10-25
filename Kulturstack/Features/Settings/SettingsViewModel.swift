@@ -11,17 +11,21 @@ final class SettingsViewModel {
     private(set) var exportedWorks = 0
     var didFailToRestore = false
     var restoreSummary: String?
+    var didFailToImport = false
+    var importSummary: String?
     private let wipe: WipeUseCase
     private let export: ExportUseCase?
     private let importer: ImportUseCase?
+    private let history: ImportHistoryUseCase?
     private let version: String
     private let build: String
 
     init(wipe: WipeUseCase, export: ExportUseCase? = nil, importer: ImportUseCase? = nil,
-         version: String, build: String) {
+         history: ImportHistoryUseCase? = nil, version: String, build: String) {
         self.wipe = wipe
         self.export = export
         self.importer = importer
+        self.history = history
         self.version = version
         self.build = build
     }
@@ -61,6 +65,24 @@ final class SettingsViewModel {
         } catch {
             restoreSummary = nil
             didFailToRestore = true
+        }
+    }
+
+    // Lire un export Goodreads et l'écrire en base. Comme la restauration, ça fusionne :
+    // un livre déjà dans le Journal est reconnu par son ISBN, pas dupliqué.
+    func importGoodreads(from result: Swift.Result<URL, any Error>) {
+        guard let history, case .success(let url) = result else { return }
+        let accès = url.startAccessingSecurityScopedResource()
+        defer { if accès { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let lues = try GoodreadsImporter().entries(from: try Data(contentsOf: url))
+            let bilan = try history.write(lues)
+            importSummary = String(localized: "settings.import.done \(bilan.itemsAdded) \(bilan.logsAdded)")
+            didFailToImport = false
+            prepareExport()
+        } catch {
+            importSummary = nil
+            didFailToImport = true
         }
     }
 

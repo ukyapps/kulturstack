@@ -3702,6 +3702,70 @@
         }
       }
     },
+    "settings.import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from Goodreads"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer depuis Goodreads"
+          }
+        }
+      }
+    },
+    "settings.import.done %lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld books and %2$lld logs imported. What was already there is untouched."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld livres et %2$lld logs importés. Ce qui était déjà là n’a pas bougé."
+          }
+        }
+      }
+    },
+    "settings.import.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That file couldn’t be read as a Goodreads export. Nothing was changed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n’a pas pu être lu comme un export Goodreads. Rien n’a été modifié."
+          }
+        }
+      }
+    },
+    "settings.import.footer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Goodreads: My Books → Import and export → Export Library. Books already in your journal are matched by ISBN, not duplicated."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur Goodreads : My Books → Import and export → Export Library. Les livres déjà dans ton journal sont reconnus par leur ISBN, pas dupliqués."
+          }
+        }
+      }
+    },
     "settings.language": {
       "localizations": {
         "en": {
