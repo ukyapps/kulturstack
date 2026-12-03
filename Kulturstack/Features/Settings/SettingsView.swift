@@ -100,7 +100,8 @@ struct SettingsView: View {
         .alert(viewModel.importSummary ?? "", isPresented: isShowingImportSummary) {}
         .navigationTitle(String(localized: "settings.title"))
         .navigationBarTitleDisplayMode(.inline)
-        // Deux confirmations : effacer, c'est irréversible et sans sauvegarde avant T3.
+        // Deux confirmations : effacer est irréversible, et la seule issue est un fichier
+        // exporté avant — qui peut très bien ne pas exister.
         .confirmationDialog(String(localized: "settings.wipe.confirm.title"), isPresented: $isConfirmingWipe, titleVisibility: .visible) {
             Button(String(localized: "settings.wipe.confirm.action"), role: .destructive) { isConfirmingWipeAgain = true }
         } message: {
